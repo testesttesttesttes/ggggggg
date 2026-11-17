@@ -13,7 +13,7 @@ private:
     unsigned char m_Level = 0;
     PinType m_Type = PT_NONE;
 public:
-    DigitalPin Initialize(int pin, unsigned char level)
+    DigitalPin(int pin, unsigned char level)
     {
         m_Pin = pin;
         m_Level = level;
@@ -22,7 +22,7 @@ public:
         digitalWrite(pin, level);
     }
 
-    DigitalPin Initialize(int pin)
+    DigitalPin(int pin)
     {
         m_Pin = pin;
         m_Type = PT_INPUT;
