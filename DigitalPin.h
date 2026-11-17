@@ -1,9 +1,8 @@
 enum PinType : uint8_t
 {
-    PT_NONE = 0,
+    PT_OUTPUT = 0,
     PT_INPUT = 1,
-    PT_OUTPUT = 2,
-    PT_TYPE_NUM
+    PT_INPUT_PULLUP = 2,
 };
 
 class DigitalPin
