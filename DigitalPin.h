@@ -10,22 +10,11 @@ class DigitalPin
 private:
     int m_Pin = 0;
     unsigned char m_Level = 0;
-    PinType m_Type = PT_NONE;
+    PinType m_Type = PT_OUTPUT;
 public:
-    DigitalPin(int pin, unsigned char level)
-    {
-        m_Pin = pin;
-        m_Level = level;
-        m_Type = PT_OUTPUT;
-        pinMode(pin, OUTPUT);
-        digitalWrite(pin, level);
-    }
-
-    DigitalPin(int pin)
-    {
-        m_Pin = pin;
-        m_Type = PT_INPUT;
-        pinMode(pin, INPUT);
+    DigitalPin(int pin, PinType mode = PT_OUTPUT) :
+        m_Pin(pin), m_Level(0), m_Type(PT_OUTPUT) {
+        pinMode(pin, mode);
     }
 
     int GetPin() { return m_Pin; }
