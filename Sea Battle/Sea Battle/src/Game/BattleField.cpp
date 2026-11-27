@@ -182,37 +182,115 @@ std::optional<Coord> BattleField::CalculateBestTarget() const
 {
     std::array<std::array<int32_t, GridSize>, GridSize> heatMap{};
     std::vector<int16_t> aliveLengths;
+    std::vector<Coord> activeHits;
 
-    for (const Ship& ship : m_Ships)
+    for (int16_t y = 0; y < GridSize; ++y)
     {
-        if (!ship.IsSunk())
-            aliveLengths.push_back(ship.length);
+        for (int16_t x = 0; x < GridSize; ++x)
+        {
+            if (m_Grid[y][x] == CellState::Hit)
+                activeHits.push_back({ x, y });
+        }
+    }
+
+    if (!m_Ships.empty())
+    {
+        for (const Ship& ship : m_Ships)
+        {
+            if (!ship.IsSunk())
+                aliveLengths.push_back(ship.length);
+        }
+    }
+    else
+    {
+        aliveLengths = { 4, 3, 3, 2, 2, 2, 1, 1, 1, 1 };
+        std::array<std::array<bool, GridSize>, GridSize> visited{};
+
+        for (int16_t y = 0; y < GridSize; ++y)
+        {
+            for (int16_t x = 0; x < GridSize; ++x)
+            {
+                if (m_Grid[y][x] != CellState::Sunk || visited[y][x])
+                    continue;
+
+                int16_t sunkLen = 0;
+                int16_t cx = x;
+                int16_t cy = y;
+
+                if (x + 1 < GridSize && m_Grid[y][x + 1] == CellState::Sunk)
+                {
+                    while (cx < GridSize && m_Grid[cy][cx] == CellState::Sunk)
+                    {
+                        visited[cy][cx] = true;
+                        ++sunkLen;
+                        ++cx;
+                    }
+                }
+                else
+                {
+                    while (cy < GridSize && m_Grid[cy][cx] == CellState::Sunk)
+                    {
+                        visited[cy][cx] = true;
+                        ++sunkLen;
+                        ++cy;
+                    }
+                }
+
+                const auto it = std::find(aliveLengths.begin(), aliveLengths.end(), sunkLen);
+                if (it != aliveLengths.end())
+                    aliveLengths.erase(it);
+            }
+        }
     }
 
     if (aliveLengths.empty())
         return std::nullopt;
 
-    auto isBlocked = [this](Coord c) noexcept -> bool
+    const bool hasActiveHits = !activeHits.empty();
+
+    auto isCellForbidden = [this](Coord c) noexcept -> bool
         {
             const CellState st = m_Grid[c.y][c.x];
             if (st == CellState::Miss || st == CellState::Sunk)
                 return true;
 
+            // Вокруг Sunk запрещены все 8 соседних клеток; вокруг Hit запрещены 4 диагональные клетки
             for (int16_t dy = -1; dy <= 1; ++dy)
             {
                 for (int16_t dx = -1; dx <= 1; ++dx)
                 {
+                    if (dx == 0 && dy == 0)
+                        continue;
+
                     const Coord adj{ static_cast<int16_t>(c.x + dx), static_cast<int16_t>(c.y + dy) };
-                    if (IsInsideGrid(adj) && m_Grid[adj.y][adj.x] == CellState::Sunk)
+                    if (!IsInsideGrid(adj))
+                        continue;
+
+                    if (m_Grid[adj.y][adj.x] == CellState::Sunk)
+                        return true;
+
+                    if (dx != 0 && dy != 0 && m_Grid[adj.y][adj.x] == CellState::Hit)
                         return true;
                 }
             }
             return false;
         };
 
+    int16_t maxAliveLength = 1;
+    for (int16_t len : aliveLengths)
+    {
+        if (len > maxAliveLength)
+            maxAliveLength = len;
+    }
+
     for (int16_t length : aliveLengths)
     {
-        for (int16_t orientIdx = 0; orientIdx < 2; ++orientIdx)
+        // В режиме добивания однопалубный корабль не может быть раненым
+        if (hasActiveHits && length == 1)
+            continue;
+
+        const int16_t orientLimit = (length == 1) ? 1 : 2;
+        for (int16_t orientIdx = 0; orientIdx < orientLimit; ++orientIdx)
         {
             const ShipOrientation orient = (orientIdx == 0) ? ShipOrientation::Horizontal : ShipOrientation::Vertical;
 
@@ -221,27 +299,31 @@ std::optional<Coord> BattleField::CalculateBestTarget() const
                 for (int16_t x = 0; x < GridSize; ++x)
                 {
                     bool valid = true;
-                    int32_t hitOverlapCount = 0;
+                    int32_t coveredHits = 0;
 
                     for (int16_t i = 0; i < length; ++i)
                     {
                         const int16_t cx = static_cast<int16_t>(x + (orient == ShipOrientation::Horizontal ? i : 0));
                         const int16_t cy = static_cast<int16_t>(y + (orient == ShipOrientation::Vertical ? i : 0));
 
-                        if (!IsInsideGrid({ cx, cy }) || isBlocked({ cx, cy }))
+                        if (!IsInsideGrid({ cx, cy }) || isCellForbidden({ cx, cy }))
                         {
                             valid = false;
                             break;
                         }
 
                         if (m_Grid[cy][cx] == CellState::Hit)
-                            ++hitOverlapCount;
+                            ++coveredHits;
                     }
 
                     if (!valid)
                         continue;
 
-                    const int32_t weight = 1 + hitOverlapCount * 50;
+                    // Если на поле есть раненые палубы, учитываем только размещения, покрывающие их
+                    if (hasActiveHits && coveredHits == 0)
+                        continue;
+
+                    const int32_t weight = hasActiveHits ? (coveredHits * 100) : 1;
                     for (int16_t i = 0; i < length; ++i)
                     {
                         const int16_t cx = static_cast<int16_t>(x + (orient == ShipOrientation::Horizontal ? i : 0));
@@ -264,9 +346,15 @@ std::optional<Coord> BattleField::CalculateBestTarget() const
             if (st != CellState::Empty && st != CellState::Ship)
                 continue;
 
-            if (heatMap[y][x] > bestScore)
+            int32_t score = heatMap[y][x];
+
+            // В фазе поиска (когда нет раненых) даём бонус клеткам, ловящим самый длинный живой корабль
+            if (!hasActiveHits && score > 0 && ((x + y) % maxAliveLength == (maxAliveLength - 1)))
+                score += 2;
+
+            if (score > bestScore)
             {
-                bestScore = heatMap[y][x];
+                bestScore = score;
                 bestCell = Coord{ x, y };
             }
         }

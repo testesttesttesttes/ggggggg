@@ -1087,32 +1087,43 @@ void BattleshipApp::SyncBattleFields()
     const bool isBattleRunning = (m_Screen == AppScreen::Battle);
     const bool leftActive = isBattleRunning && ((m_GameMode == GameMode::RemotePlayers) || (m_ActivePlayer == PlayerSlot::Second));
     const bool rightActive = isBattleRunning && ((m_GameMode == GameMode::RemotePlayers) || (m_ActivePlayer == PlayerSlot::First));
+
     m_LeftGridWidget->SetBorder(true, leftActive ? MakeAttributes(Color::Yellow) : MakeAttributes(Color::DarkGray));
     m_RightGridWidget->SetBorder(true, rightActive ? MakeAttributes(Color::Yellow) : MakeAttributes(Color::DarkGray));
+
     if (m_GameMode == GameMode::RemotePlayers)
     {
         RenderRemoteLeftFieldToWidget();
         RenderBattleFieldToWidget(m_FieldSecond, *m_RightGridWidget, false);
-        return;
     }
-    bool revealLeft = true;
-    bool revealRight = (m_Screen == AppScreen::GameOver);
-    if (m_GameMode == GameMode::HotSeat && isBattleRunning)
+    else
     {
-        revealLeft = (m_ActivePlayer == PlayerSlot::First);
-        revealRight = (m_ActivePlayer == PlayerSlot::Second);
-    }
-#if defined(_DEBUG) || !defined(NDEBUG)
-    if (m_DebugRevealEnemy)
-        revealRight = true;
+        bool revealLeft = true;
+        bool revealRight = (m_Screen == AppScreen::GameOver);
 
-    RenderBattleFieldToWidget(m_FieldFirst, *m_LeftGridWidget, revealLeft);
-    RenderBattleFieldToWidget(m_FieldSecond, *m_RightGridWidget, revealRight);
+        if (m_GameMode == GameMode::HotSeat && isBattleRunning)
+        {
+            revealLeft = (m_ActivePlayer == PlayerSlot::First);
+            revealRight = (m_ActivePlayer == PlayerSlot::Second);
+        }
+
+#if defined(_DEBUG) || !defined(NDEBUG)
+        if (m_DebugRevealEnemy)
+            revealRight = true;
+#endif
+
+        RenderBattleFieldToWidget(m_FieldFirst, *m_LeftGridWidget, revealLeft);
+        RenderBattleFieldToWidget(m_FieldSecond, *m_RightGridWidget, revealRight);
+    }
+
+#if defined(_DEBUG) || !defined(NDEBUG)
     if (m_DebugShowBestTarget && isBattleRunning)
     {
-        const BattleField& targetModel = (m_ActivePlayer == PlayerSlot::First) ? m_FieldSecond : m_FieldFirst;
-        Field& targetWidget = (m_ActivePlayer == PlayerSlot::First) ? *m_RightGridWidget : *m_LeftGridWidget;
-        if (const std::optional bestCell = targetModel.CalculateBestTarget())
+        const bool targetIsRight = (m_GameMode == GameMode::RemotePlayers) || (m_ActivePlayer == PlayerSlot::First);
+        const BattleField& targetModel = targetIsRight ? m_FieldSecond : m_FieldFirst;
+        Field& targetWidget = targetIsRight ? *m_RightGridWidget : *m_LeftGridWidget;
+
+        if (const std::optional<Coord> bestCell = targetModel.CalculateBestTarget())
         {
             const Coord localPos{ static_cast<int16_t>(bestCell->x * CellDisplayWidth), bestCell->y };
             const CHAR_INFO existing = targetWidget.GetCell(localPos);

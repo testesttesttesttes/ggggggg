@@ -22,8 +22,8 @@ struct KeyBindings
     KeyCode markHit = KeyCode::Num2;
     KeyCode markSunk = KeyCode::Num3;
 
-    KeyCode debugRevealShips = KeyCode::Num0;
-    KeyCode debugBestCell = KeyCode::Num1;
+    KeyCode debugRevealShips = KeyCode::F3;
+    KeyCode debugBestCell = KeyCode::F4;
 };
 
 struct RenderSymbols
