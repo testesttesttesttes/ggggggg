@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "марин батл\\x64\\Debug\\марин батл.obj",
+            "outputs": [
+                "марин батл\\x64\\Debug\\марин батл.cpp.obj.dt.module.json",
+                "марин батл\\x64\\Debug\\марин батл.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

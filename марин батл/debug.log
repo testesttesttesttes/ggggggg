@@ -1,0 +1,4 @@
+[main] mode selected: bot=1 manual=0
+[drawBoard] left=4 top=4 hideShips=0
+[drawBoard] left=60 top=4 hideShips=1
+[drawInterface] bot=1 manual=0 battleStarted=0 gameFinished=0 hideEnemy=1
