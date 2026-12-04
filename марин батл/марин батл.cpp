@@ -239,6 +239,7 @@ bool alive(int board[SIZE][SIZE]) {
             if (board[r][c] == 1) return true;
     return false;
 }
+}
 
 void bot_turn() {
     while (true) {
