@@ -186,6 +186,48 @@ void ConsoleRenderer::Resize(int16_t width, int16_t height)
     Clear();
 }
 
+void ConsoleRenderer::SetFontSize(int16_t width, int16_t height, std::wstring_view fontName) noexcept
+{
+    if (m_hOutput == INVALID_HANDLE_VALUE || m_hOutput == nullptr)
+        return;
+
+    CONSOLE_FONT_INFOEX cfi{};
+    cfi.cbSize = sizeof(CONSOLE_FONT_INFOEX);
+    if (!::GetCurrentConsoleFontEx(m_hOutput, FALSE, &cfi))
+        return;
+
+    cfi.dwFontSize.X = width;
+    cfi.dwFontSize.Y = height;
+    cfi.FontFamily = FF_DONTCARE;
+    cfi.FontWeight = FW_NORMAL;
+
+    const size_t copyLen = std::min<size_t>(fontName.size(), LF_FACESIZE - 1);
+    std::memcpy(cfi.FaceName, fontName.data(), copyLen * sizeof(wchar_t));
+    cfi.FaceName[copyLen] = L'\0';
+
+    ::SetCurrentConsoleFontEx(m_hOutput, FALSE, &cfi);
+}
+
+void ConsoleRenderer::SyncBufferToWindow()
+{
+    if (m_hOutput == INVALID_HANDLE_VALUE || m_hOutput == nullptr)
+        return;
+
+    HWND consoleWindow = ::GetConsoleWindow();
+    if (consoleWindow != nullptr)
+        ::ShowWindow(consoleWindow, SW_MAXIMIZE);
+
+    const COORD maxWindow = ::GetLargestConsoleWindowSize(m_hOutput);
+    if (maxWindow.X <= 0 || maxWindow.Y <= 0)
+        return;
+
+    const SMALL_RECT windowRect{ 0, 0, static_cast<SHORT>(maxWindow.X - 1), static_cast<SHORT>(maxWindow.Y - 1) };
+    ::SetConsoleScreenBufferSize(m_hOutput, maxWindow);
+    ::SetConsoleWindowInfo(m_hOutput, TRUE, &windowRect);
+
+    ResizeBuffers({ maxWindow.X, maxWindow.Y });
+}
+
 bool ConsoleRenderer::IsValidPosition(Coord pos) const noexcept
 {
     return pos.x >= 0 && pos.x < m_Size.x && pos.y >= 0 && pos.y < m_Size.y;

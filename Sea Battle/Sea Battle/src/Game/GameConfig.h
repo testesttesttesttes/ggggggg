@@ -17,13 +17,16 @@ struct KeyBindings
     KeyCode rotateShip = KeyCode::R;
     KeyCode cancel = KeyCode::Escape;
 
-    KeyCode markClear = KeyCode::Num0;
-    KeyCode markMiss = KeyCode::Num1;
-    KeyCode markHit = KeyCode::Num2;
-    KeyCode markSunk = KeyCode::Num3;
+    KeyCode markClear = KeyCode::Num1;
+    KeyCode markMiss = KeyCode::Num2;
+    KeyCode markHit = KeyCode::Num3;
+    KeyCode markSunk = KeyCode::Num4;
 
     KeyCode debugRevealShips = KeyCode::F3;
     KeyCode debugBestCell = KeyCode::F4;
+
+    KeyCode undoAction = KeyCode::Z;
+    KeyCode altUndoAction = KeyCode::Backspace;
 };
 
 struct RenderSymbols
@@ -35,6 +38,25 @@ struct RenderSymbols
     wchar_t shipSunk = L'■';
     wchar_t placementGhost = L'■';
     wchar_t harborEmptySlot = L'·';
+};
+
+struct AnimationSettings
+{
+    bool enableShotAnimations = false;
+    bool enableLabelGradient = false;
+    float gradientSpeed = 1.5f;
+
+    std::array<wchar_t, 3> missFrames = { L'○', L'·', L'•' };
+    std::array<wchar_t, 3> hitFrames = { L'✦', L'✸', L'✖' };
+    std::array<wchar_t, 3> sunkFrames = { L'✦', L'✸', L'█' };
+
+    std::vector<Color> titleGradient = {
+        Color::Cyan,
+        Color::Cyan,
+        Color::DarkCyan,
+        Color::Blue,
+        Color::DarkCyan
+    };
 };
 
 struct LocalizationStrings
@@ -114,13 +136,22 @@ struct GameConfig
 {
     int16_t consoleWidth = 94;
     int16_t consoleHeight = 27;
+    int16_t fontWidth = 8 * 2;
+    int16_t fontHeight = 16 * 2;
+    int16_t tournamentGridGap = 32;
     int32_t botDifficulty = 3;
     bool enableMatchRecording = false;
     bool enableMouseInput = true;
+    bool showCursor = false;
+    bool autoMarkAroundSunk = true;
+    bool enableShotAnimations = false;
+    bool tournamentSingleField = true;
+
 
     KeyBindings keys;
     RenderSymbols symbols;
     LocalizationStrings text;
+    AnimationSettings animations;
 
     bool SaveToFile(std::string_view filePath = "config.ini") const;
     bool LoadFromFile(std::string_view filePath = "config.ini");

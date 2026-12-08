@@ -152,6 +152,7 @@
     <ClCompile Include="src\Game\MatchRecorder.cpp" />
     <ClCompile Include="src\Game\PlayerController.cpp" />
     <ClCompile Include="src\Game\PlayerController.h" />
+    <ClCompile Include="src\Game\TournamentApp.cpp" />
     <ClCompile Include="src\Graphics\ConsoleCursor.cpp" />
     <ClCompile Include="src\Graphics\ConsoleRenderer.cpp" />
     <ClCompile Include="src\Input\ConsoleInput.cpp" />
@@ -174,6 +175,7 @@
     <ClInclude Include="src\Game\IController.h" />
     <ClInclude Include="src\Game\MatchRecorder.h" />
     <ClInclude Include="src\Game\Ship.h" />
+    <ClInclude Include="src\Game\TournamentApp.h" />
     <ClInclude Include="src\Graphics\ConsoleCursor.h" />
     <ClInclude Include="src\Graphics\ConsoleRenderer.h" />
     <ClInclude Include="src\Input\ConsoleInput.h" />

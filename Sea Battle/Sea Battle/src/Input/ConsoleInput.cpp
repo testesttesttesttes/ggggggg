@@ -103,6 +103,9 @@ KeyCode ConsoleInput::MapVirtualKey(WORD virtualKeyCode) const noexcept
     case '1':       return KeyCode::Num1;
     case '2':       return KeyCode::Num2;
     case '3':       return KeyCode::Num3;
+    case '4':       return KeyCode::Num4;
+    case 'Z':     return KeyCode::Z;
+    case VK_BACK: return KeyCode::Backspace;
     case VK_RETURN: return KeyCode::Enter;
     case VK_SPACE:  return KeyCode::Space;
     case VK_ESCAPE: return KeyCode::Escape;

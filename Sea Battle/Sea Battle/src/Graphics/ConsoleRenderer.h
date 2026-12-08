@@ -38,6 +38,8 @@ public:
     void Present();
 
     void Resize(int16_t width, int16_t height);
+    void SetFontSize(int16_t width, int16_t height, std::wstring_view fontName = L"Consolas") noexcept;
+    void SyncBufferToWindow();
 
     [[nodiscard]]
     bool IsValid() const noexcept { return m_IsValid; }
