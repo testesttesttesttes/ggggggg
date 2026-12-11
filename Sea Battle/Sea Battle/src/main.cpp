@@ -4,10 +4,10 @@
 int main()
 {
     //BattleshipApp app;
-    TournamentApp app;
-    // Анимации к выстрелам
-    app.SetShotAnimationsEnabled(true);
-    // Режим с двумя/одним полями
-    app.SetSingleFieldMode(true);
+    GameConfig config{};
+    config.enableShotAnimations = true;
+    config.tournamentSingleField = false;
+
+    TournamentApp app{config};
     return app.Run();
 }
